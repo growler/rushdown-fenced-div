@@ -1,7 +1,6 @@
 use rushdown::new_markdown_to_html;
 use rushdown::parser::{self, Parser};
 use rushdown::renderer::html;
-use rushdown::text::BasicReader;
 use rushdown_fenced_div::{
     fenced_div_html_renderer_extension, fenced_div_parser_extension, FencedDivHtmlRendererOptions,
 };
@@ -20,8 +19,7 @@ fn render(input: &str) -> String {
 
 fn parse_first_fenced_div(input: &str) -> (rushdown::ast::Arena, rushdown::ast::NodeRef) {
     let parser = Parser::with_extensions(parser::Options::default(), fenced_div_parser_extension());
-    let mut reader = BasicReader::new(input);
-    let (arena, document_ref) = parser.parse(&mut reader);
+    let (arena, document_ref) = parser.parse(input, parser::ParseOptions::default());
     let node_ref = arena[document_ref]
         .first_child()
         .expect("expected a fenced div node");
@@ -30,8 +28,7 @@ fn parse_first_fenced_div(input: &str) -> (rushdown::ast::Arena, rushdown::ast::
 
 fn parse_document(input: &str) -> (rushdown::ast::Arena, rushdown::ast::NodeRef) {
     let parser = Parser::with_extensions(parser::Options::default(), fenced_div_parser_extension());
-    let mut reader = BasicReader::new(input);
-    parser.parse(&mut reader)
+    parser.parse(input, parser::ParseOptions::default())
 }
 
 fn child_kind_names(
@@ -127,7 +124,7 @@ inside
     assert_eq!(attrs.get("id").unwrap().str(input), "tip");
     assert_eq!(attrs.get("class").unwrap().str(input), "note warning");
     assert_eq!(attrs.get("data-kind").unwrap().str(input), "callout");
-    assert_eq!(attrs.get("title").unwrap().str(input), "Fish & Chips");
+    assert_eq!(attrs.get("title").unwrap().value(input), "Fish & Chips");
 }
 
 #[test]

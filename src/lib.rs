@@ -12,8 +12,8 @@ use core::str;
 
 use rushdown::{
     ast::{
-        pp_indent, Arena, Attributes, KindData, NodeKind, NodeRef, NodeType, PrettyPrint,
-        WalkStatus,
+        pp_indent, Arena, Attributes, InlineChars, KindData, NodeKind, NodeRef, NodeType,
+        PrettyPrint, WalkStatus,
     },
     context::{ContextKey, ContextKeyRegistry, UsizeValue},
     parser::{
@@ -61,6 +61,8 @@ impl PrettyPrint for FencedDiv {
         writeln!(w, "{}FencedDiv", pp_indent(level))
     }
 }
+
+impl InlineChars for FencedDiv {}
 
 impl From<FencedDiv> for KindData {
     fn from(e: FencedDiv) -> Self {
@@ -234,14 +236,12 @@ impl RendererOptions for FencedDivHtmlRendererOptions {}
 
 struct FencedDivHtmlRenderer<W: TextWrite> {
     _phantom: core::marker::PhantomData<W>,
-    writer: html::Writer,
 }
 
 impl<W: TextWrite> FencedDivHtmlRenderer<W> {
-    fn with_options(html_opts: html::Options, _options: FencedDivHtmlRendererOptions) -> Self {
+    fn with_options(_html_opts: html::Options, _options: FencedDivHtmlRendererOptions) -> Self {
         Self {
             _phantom: core::marker::PhantomData,
-            writer: html::Writer::with_options(html_opts),
         }
     }
 }
@@ -257,11 +257,11 @@ impl<W: TextWrite> RenderNode<W> for FencedDivHtmlRenderer<W> {
         _ctx: &mut renderer::Context,
     ) -> Result<WalkStatus> {
         if entering {
-            self.writer.write_safe_str(w, "<div")?;
+            w.write_str("<div")?;
             html::render_attributes(w, source, arena[node_ref].attributes(), None)?;
-            self.writer.write_safe_str(w, ">")?;
+            w.write_str(">")?;
         } else {
-            self.writer.write_safe_str(w, "</div>")?;
+            w.write_str("</div>")?;
         }
         Ok(WalkStatus::Continue)
     }
